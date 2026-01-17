@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -37,7 +36,7 @@ if (isset($_POST['prenom'], $_POST['nom'], $_POST['adr'], $_POST['tel'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TP2 Form & Table</title>
-    <link rel="stylesheet" href="bootstrap.css">
+    <link rel="stylesheet" href="css/bootstrap.css">
 </head>
 
 <body>
@@ -113,5 +112,4 @@ if (isset($_POST['prenom'], $_POST['nom'], $_POST['adr'], $_POST['tel'])) {
 
     </div>
 </body>
-
 </html>
