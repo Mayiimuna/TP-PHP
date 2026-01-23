@@ -1,34 +1,3 @@
-<?php
-session_start();
-
-$fichier = "personne.json";
-
-if (!isset($_SESSION['tabpers'])) {
-    $_SESSION['tabpers'] = [];
-}
-
-if (file_exists($fichier)) {
-    $_SESSION['tabpers'] = json_decode(file_get_contents($fichier), true);
-}
-
-if (isset($_POST['prenom'], $_POST['nom'], $_POST['adr'], $_POST['tel'])) {
-
-    $personne = [
-        "prenom" => $_POST['prenom'],
-        "nom"    => $_POST['nom'],
-        "adresse"    => $_POST['adr'],
-        "telephone"    => $_POST['tel']
-    ];
-
-    $_SESSION['tabpers'][] = $personne;
-    file_put_contents($fichier, json_encode($_SESSION['tabpers'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-    header("Location: ".$_SERVER['PHP_SELF']);
-    exit;
-}
-
-?>
-
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -38,17 +7,53 @@ if (isset($_POST['prenom'], $_POST['nom'], $_POST['adr'], $_POST['tel'])) {
     <title>TP2 Form & Table</title>
     <link rel="stylesheet" href="css/bootstrap.css">
 </head>
+<!-- 
+   - Chaque personne est ajouté dans un fichier appelé personnes.json et dans un tableau personnes
+   - Afficher le tableau personnes dans le table
+-->
+
+
+<?php
+// Déclarer le tableau de toutes les personnes
+$tabPersonnes = [];
+// Lire le fichier json 
+$jsonFileContent = file_get_contents("personnes.json");
+// Mettre le contenu du fichier json dans le tableau $tabPersonnes
+$tabPersonnes = json_decode($jsonFileContent,true); // Convertir le contenu json en tableau associatif
+
+if (isset($_POST['btnAjout'])) { // Vérifier si la clé btnAjout existe dans le tableau $_POST (Si on a cliqué sur le bouton Ajouter)
+    //   Recupération des valeurs des champs du formulaire
+    $prenom = $_POST['prenom'];
+    $nom = $_POST['nom'];
+    $tel = $_POST['tel'];
+    $adresse = $_POST['adr'];
+
+    //    Créer un tableau associatif pour une seule personne
+    $personne = [
+        "prenom" => $prenom,
+        "nom" => $nom,
+        "tel" => $tel,
+        "adresse" => $adresse,
+    ];
+    //  json = java script object notation
+
+    // Ajouter la nouvelle personne dans le tableau
+    $tabPersonnes[] = $personne;
+    // Reconvertir le tableau en json
+    $nouveauJson = json_encode($tabPersonnes, JSON_PRETTY_PRINT);
+    // Reecrire dans le fichier
+    file_put_contents("personnes.json", $nouveauJson);
+}
+?>
 
 <body>
-   
-    
     <h1 class="text-center text-primary">TP Form & Table</h1>
     <div class="container">
         <div class="row">
             <div class="col-md-4">
                 <div class="card">
                     <form method="post">
-                        <div class="card-header">Ajout Personne</div>
+                        <div class="card-header bg-primary text-white text-uppercase">Ajout Personne</div>
                         <div class="card-body">
                             <div>
                                 <label for="prenom">Prénom</label>
@@ -67,7 +72,7 @@ if (isset($_POST['prenom'], $_POST['nom'], $_POST['adr'], $_POST['tel'])) {
                                 <input class="form-control" type="text" name="tel" id="tel">
                             </div>
                             <div class="mt-2">
-                                <button class="btn btn-primary">Enregistrer</button>
+                                <button type="submit" class="btn btn-primary" name="btnAjout">Enregistrer</button>
                             </div>
                         </div>
                     </form>
@@ -75,36 +80,26 @@ if (isset($_POST['prenom'], $_POST['nom'], $_POST['adr'], $_POST['tel'])) {
             </div>
             <div class="col-md-8">
                 <div class="card">
-                    <div class="card-header">Liste des personnes</div>
+                    <div class="card-header bg-primary text-white text-uppercase">Liste des personnes</div>
                     <div class="card-body">
-                    <table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>#</th>
-            <th>Prénom</th>
-            <th>Nom</th>
-            <th>Adresse</th>
-            <th>Téléphone</th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php if (empty($_SESSION['tabpers'])) { ?>
-            <tr>
-                <td colspan="5" class="text-center">Aucune personne</td>
-            </tr>
-        <?php } else {
-            foreach ($_SESSION['tabpers'] as $key => $pers) { ?>
-                <tr>
-                    <td><?= $key + 1 ?></td>
-                    <td><?= $pers['prenom'] ?></td>
-                    <td><?= $pers['nom'] ?></td>
-                    <td><?= $pers['adresse'] ?></td>
-                    <td><?= $pers['telephone'] ?></td>
-                </tr>
-        <?php }} ?>
-    </tbody>
-</table>
-
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>#</th>
+                                <th>Prénom</th>
+                                <th>Nom</th>
+                                <th>Adresse</th>
+                                <th>Téléphone</th>
+                            </tr>
+                            <?php foreach ($tabPersonnes as $key => $pers) {  ?>
+                                <tr>
+                                    <td><?= $key + 1 ?></td>
+                                    <td><?= $pers['prenom'] ?></td>
+                                    <td><?= $pers['nom'] ?></td>
+                                    <td><?= $pers['adresse'] ?></td>
+                                    <td><?= $pers['tel'] ?></td>
+                                </tr>
+                            <?php  } ?>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -112,4 +107,6 @@ if (isset($_POST['prenom'], $_POST['nom'], $_POST['adr'], $_POST['tel'])) {
 
     </div>
 </body>
+
+
 </html>
