@@ -20,7 +20,8 @@ $tabPersonnes = [];
 $jsonFileContent = file_get_contents("personnes.json");
 // Mettre le contenu du fichier json dans le tableau $tabPersonnes
 $tabPersonnes = json_decode($jsonFileContent,true); // Convertir le contenu json en tableau associatif
-
+             
+//Ajout dans le tableau
 if (isset($_POST['btnAjout'])) { // Vérifier si la clé btnAjout existe dans le tableau $_POST (Si on a cliqué sur le bouton Ajouter)
     //   Recupération des valeurs des champs du formulaire
     $prenom = $_POST['prenom'];
@@ -33,17 +34,43 @@ if (isset($_POST['btnAjout'])) { // Vérifier si la clé btnAjout existe dans le
         "prenom" => $prenom,
         "nom" => $nom,
         "tel" => $tel,
-        "adresse" => $adresse,
+        "adresse" => $adresse
     ];
     //  json = java script object notation
-
-    // Ajouter la nouvelle personne dans le tableau
-    $tabPersonnes[] = $personne;
+          if (isset($_GET['indiceM'])) {
+            $indice= $_GET['indiceM'];
+            $tabPersonnes[$indice]= $personne;
+          }
+          else {
+              // Ajouter la nouvelle personne dans le tableau
+                $tabPersonnes[] = $personne;  
+          }
+    
     // Reconvertir le tableau en json
     $nouveauJson = json_encode($tabPersonnes, JSON_PRETTY_PRINT);
     // Reecrire dans le fichier
     file_put_contents("personnes.json", $nouveauJson);
-}
+    header("location: TP.php");
+} 
+    //Suppression dans le tableau
+ if (isset($_GET['indice'])) {
+    $indice = $_GET['indice'];
+   $newtab= array_splice($tabPersonnes, $indice, 1); //permet de supprimmer un élement au niveau de l'indice spécifié et de rétourner le nouveua tableau
+
+    $nouveauJson = json_encode($tabPersonnes, JSON_PRETTY_PRINT);
+    file_put_contents("personnes.json", $nouveauJson);
+    //Redirection vers la page
+    header("location: TP.php");
+ }
+       
+   //Modification dans le tableau
+   $per_a_modifier=[];
+   if (isset($_GET['indiceM'])) {
+    $indice= $_GET['indiceM']; //récuperer l'indice de la personne
+    $per_a_modifier= $tabPersonnes[$indice]; //récuperer la personne dans le tableau 
+
+    
+   }
 ?>
 
 <body>
@@ -57,20 +84,20 @@ if (isset($_POST['btnAjout'])) { // Vérifier si la clé btnAjout existe dans le
                         <div class="card-body">
                             <div>
                                 <label for="prenom">Prénom</label>
-                                <input class="form-control" type="text" name="prenom" id="prenom">
+                                <input  value="<?= isset($_GET['indiceM']) ? $per_a_modifier['prenom'] : '' ?>"  class="form-control" type="text" name="prenom" id="prenom">
                             </div>
                             <div>
                                 <label for="nom">Nom</label>
-                                <input class="form-control" type="text" name="nom" id="nom">
+                                <input value="<?= isset($_GET['indiceM']) ? $per_a_modifier['nom'] : '' ?>" class="form-control" type="text" name="nom" id="nom">
                             </div>
                             <div>
                                 <label for="adr">Adresse</label>
-                                <input class="form-control" type="text" name="adr" id="adr">
+                                <input value="<?= isset($_GET['indiceM']) ? $per_a_modifier['adresse'] : '' ?>"  class="form-control" type="text" name="adr" id="adr">
                             </div>
                             <div>
                                 <label for="tel">Téléphone</label>
-                                <input class="form-control" type="text" name="tel" id="tel">
-                            </div>
+                                <input value="<?= isset($_GET['indiceM']) ? $per_a_modifier['tel'] : '' ?>"  class="form-control" type="text" name="tel" id="tel">
+                                </div>
                             <div class="mt-2">
                                 <button type="submit" class="btn btn-primary" name="btnAjout">Enregistrer</button>
                             </div>
@@ -89,6 +116,7 @@ if (isset($_POST['btnAjout'])) { // Vérifier si la clé btnAjout existe dans le
                                 <th>Nom</th>
                                 <th>Adresse</th>
                                 <th>Téléphone</th>
+                                <th>Action</th>
                             </tr>
                             <?php foreach ($tabPersonnes as $key => $pers) {  ?>
                                 <tr>
@@ -97,6 +125,10 @@ if (isset($_POST['btnAjout'])) { // Vérifier si la clé btnAjout existe dans le
                                     <td><?= $pers['nom'] ?></td>
                                     <td><?= $pers['adresse'] ?></td>
                                     <td><?= $pers['tel'] ?></td>
+                                    <td>
+                                        <a class=" btn btn-sm btn-warning" href="?indiceM=<?= $key ?>">Modifier </a>
+                                        <a onclick="return confirm('voulez vous supprimmer cette personne ?')" class=" btn btn-sm btn-danger" href="?indice=<?= $key ?>">Suprimmer</a>
+                                    </td>
                                 </tr>
                             <?php  } ?>
                         </table>
