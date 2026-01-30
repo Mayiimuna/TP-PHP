@@ -1,11 +1,5 @@
 [
     {
-        "prenom": "Fatou",
-        "nom": "Gibau",
-        "tel": "775970927",
-        "adresse": "Libert\u00e9 3"
-    },
-    {
         "prenom": "Awa",
         "nom": "Diop",
         "tel": "777606157",
@@ -16,5 +10,17 @@
         "nom": "Sall",
         "tel": "76543212",
         "adresse": "Diop"
+    },
+    {
+        "prenom": "Mouhamed",
+        "nom": "Ba",
+        "tel": "78655",
+        "adresse": "Parcelles"
+    },
+    {
+        "prenom": "Maimouna",
+        "nom": "Bagayoko",
+        "tel": "709032232",
+        "adresse": "Scat urbam"
     }
 ]
