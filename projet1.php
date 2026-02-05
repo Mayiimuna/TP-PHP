@@ -80,8 +80,6 @@ if (isset($_GET['indice'])) {
     }
 }
 
-// lire le fichier json et le transformer en tableau associatif
-$taches = json_decode(file_get_contents("projet1.json"), true);
 
 // Récupérer les paramètres GET envoyés par le formulaire
 $mot = $_GET['mot'] ?? "";
